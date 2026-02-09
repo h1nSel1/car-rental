@@ -1,0 +1,32 @@
+import {
+  HydrationBoundary,
+  QueryClient,
+  dehydrate,
+} from "@tanstack/react-query";
+import { fetchCars } from "@/lib/api";
+import CatalogClient from "./CatalogClient";
+
+export default async function CatalogPage() {
+  const queryClient = new QueryClient();
+
+  const filters = {
+    page: 1,
+    limit: 12,
+    brand: "",
+    rentalPrice: "",
+    minMileage: "",
+    maxMileage: "",
+  };
+
+  await queryClient.prefetchQuery({
+    queryKey: ["cars", filters, 12],
+    queryFn: () => fetchCars(filters),
+  });
+  const dehydratedState = dehydrate(queryClient);
+
+  return (
+    <HydrationBoundary state={dehydratedState}>
+      <CatalogClient />
+    </HydrationBoundary>
+  );
+}
